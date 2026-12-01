@@ -166,7 +166,7 @@ GitHub: [AnuPrizillaS](https://github.com/AnuPrizillaS)
 
 Try the working application here:
 
-**Live Demo:** [Paste your Streamlit URL here]
+**Live Demo:** https://ai-knowledge-base-9fsyjhdexwvpbalcrrt4q6.streamlit.app/
 
 **GitHub Repository:** https://github.com/AnuPrizillaS/AI-Knowledge-Base
 
