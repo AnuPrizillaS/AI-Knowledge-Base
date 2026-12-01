@@ -162,6 +162,14 @@ The objective of this project is to develop an AI-powered knowledge retrieval sy
 
 GitHub: [AnuPrizillaS](https://github.com/AnuPrizillaS)
 
+## 🚀 Live Application
+
+Try the working application here:
+
+**Live Demo:** [Paste your Streamlit URL here]
+
+**GitHub Repository:** https://github.com/AnuPrizillaS/AI-Knowledge-Base
+
 ## 📌 Future Enhancements
 
 - Support for additional document formats.
