@@ -17,7 +17,28 @@ DB_PATH = "chroma_db"
 
 
 # ==========================================
-# 2. INITIALIZE EMBEDDING MODEL
+# 2. GET GEMINI API KEY
+# ==========================================
+
+api_key = os.getenv("GEMINI_API_KEY")
+
+# If running on Streamlit Cloud, read from Secrets
+if not api_key:
+    try:
+        import streamlit as st
+        api_key = st.secrets.get("GEMINI_API_KEY")
+    except Exception:
+        api_key = None
+
+if not api_key:
+    raise ValueError(
+        "GEMINI_API_KEY is missing. "
+        "Add it to your .env file or Streamlit Secrets."
+    )
+
+
+# ==========================================
+# 3. INITIALIZE EMBEDDING MODEL
 # ==========================================
 
 embeddings = HuggingFaceEmbeddings(
@@ -26,7 +47,7 @@ embeddings = HuggingFaceEmbeddings(
 
 
 # ==========================================
-# 3. CONNECT TO CHROMADB
+# 4. CONNECT TO CHROMADB
 # ==========================================
 
 vector_db = Chroma(
@@ -36,15 +57,8 @@ vector_db = Chroma(
 
 
 # ==========================================
-# 4. CONNECT TO GEMINI
+# 5. CONNECT TO GEMINI
 # ==========================================
-
-api_key = os.getenv("GEMINI_API_KEY")
-
-if not api_key:
-    raise ValueError(
-        "GEMINI_API_KEY is missing. Please check your .env file."
-    )
 
 llm = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
@@ -53,7 +67,7 @@ llm = ChatGoogleGenerativeAI(
 
 
 # ==========================================
-# 5. HELPER FUNCTION
+# 6. HELPER FUNCTION
 # ==========================================
 
 def extract_text(response):
@@ -64,7 +78,6 @@ def extract_text(response):
         return content
 
     if isinstance(content, list):
-
         return "\n".join(
             item["text"]
             for item in content
@@ -75,7 +88,7 @@ def extract_text(response):
 
 
 # ==========================================
-# 6. CONVERSATIONAL RAG FUNCTION
+# 7. CONVERSATIONAL RAG FUNCTION
 # ==========================================
 
 def ask_question(question, chat_history=None):
@@ -83,12 +96,7 @@ def ask_question(question, chat_history=None):
     if chat_history is None:
         chat_history = []
 
-    # Keep recent conversation messages
     recent_history = chat_history[-6:]
-
-    # --------------------------------------
-    # A. CREATE CONVERSATION HISTORY
-    # --------------------------------------
 
     history_text = ""
 
@@ -97,12 +105,10 @@ def ask_question(question, chat_history=None):
         role = message.get("role", "user").capitalize()
         content = message.get("content", "")
 
-        history_text += (
-            f"\n{role}: {content}\n"
-        )
+        history_text += f"\n{role}: {content}\n"
 
     # --------------------------------------
-    # B. UNDERSTAND FOLLOW-UP QUESTIONS
+    # A. UNDERSTAND FOLLOW-UP QUESTIONS
     # --------------------------------------
 
     search_question = question
@@ -146,7 +152,7 @@ Standalone Question:
             search_question = question
 
     # --------------------------------------
-    # C. RETRIEVE RELEVANT DOCUMENT CHUNKS
+    # B. RETRIEVE RELEVANT DOCUMENT CHUNKS
     # --------------------------------------
 
     results = vector_db.similarity_search(
@@ -163,7 +169,7 @@ Standalone Question:
         )
 
     # --------------------------------------
-    # D. BUILD DOCUMENT CONTEXT
+    # C. BUILD DOCUMENT CONTEXT
     # --------------------------------------
 
     context = ""
@@ -182,7 +188,7 @@ Standalone Question:
         )
 
     # --------------------------------------
-    # E. GENERATE ANSWER USING GEMINI
+    # D. GENERATE ANSWER USING GEMINI
     # --------------------------------------
 
     prompt = f"""
@@ -225,14 +231,14 @@ Answer:
     answer = extract_text(response)
 
     # --------------------------------------
-    # F. RETURN ANSWER AND SOURCES
+    # E. RETURN ANSWER AND SOURCES
     # --------------------------------------
 
     return answer, results
 
 
 # ==========================================
-# 7. TEST THE RAG SYSTEM FROM TERMINAL
+# 8. TEST THE RAG SYSTEM FROM TERMINAL
 # ==========================================
 
 if __name__ == "__main__":
@@ -267,7 +273,6 @@ if __name__ == "__main__":
             print("\nAI Answer:\n")
             print(answer)
 
-            # Display unique source citations
             print("\nRetrieved Sources:\n")
 
             unique_sources = set()
@@ -285,7 +290,6 @@ if __name__ == "__main__":
             for source, page in sorted(unique_sources):
                 print(f"- {source}, Page {page}")
 
-            # Save conversation history
             chat_history.append(
                 {
                     "role": "user",
